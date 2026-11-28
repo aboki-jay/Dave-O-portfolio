@@ -312,7 +312,7 @@ html.has-open-viewer { overflow: hidden; }
 
 .work-strip-scroller { width: 100%; }
 .work-strip { display: flex; align-items: flex-start; gap: 16px; width: 100%; }
-.work-tile { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; transition: flex-basis 0.35s ease, flex-grow 0.35s ease; }
+.work-tile { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 8px; transition: flex-basis 0.3s var(--ease-out), flex-grow 0.3s var(--ease-out); } /* the tile widening has to be a layout change; everything inside it moves with transforms */
 /* On opening the page the tiles rise into place one after another, the first travelling furthest and
    the gaps between them shrinking, so it reads as one wave. They can be clicked the whole time. */
 @keyframes work-tile-in { from { opacity: 0; transform: translateY(var(--rise)); } }
@@ -321,10 +321,10 @@ html.has-open-viewer { overflow: hidden; }
 .work-strip > .work-tile:nth-child(2) { --rise: 12px; animation-duration: 0.56s; animation-delay: 0.17s; }
 .work-strip > .work-tile:nth-child(3) { --rise: 10px; animation-duration: 0.52s; animation-delay: 0.24s; }
 .work-tile__caption { display: block; }
-.work-tile__media { display: block; position: relative; height: 516px; border-radius: var(--radius-3xl); overflow: hidden; }
+.work-tile__media { display: block; position: relative; height: 516px; border-radius: var(--radius-3xl); overflow: hidden; isolation: isolate; /* keeps the rounded corners clipping the pictures while they move (older Safari let them poke out) */ }
 .work-tile__name { display: block; font-size: 14px; line-height: 20px; font-weight: 500; }
 .work-tile__meta { display: block; font-size: 13px; line-height: 18px; color: var(--color-fg-secondary); }
-.work-tile__media > * { position: absolute; left: 50%; transition: top 0.35s ease, left 0.35s ease, margin-left 0.35s ease, opacity 0.25s ease; }
+.work-tile__media > * { position: absolute; left: 50%; transition: transform 0.3s var(--ease-out), opacity 0.25s ease; }
 .work-tile__title { top: 40px; width: 260px; margin-left: -130px; text-align: center; font-size: 24px; line-height: 32px; font-weight: 600; }
 .work-tile__note { top: 248px; width: 240px; margin-left: -120px; text-align: center; font-size: 14px; line-height: 20px; color: var(--color-fg-secondary); }
 .work-tile__cursor-label { top: 238px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 6px; padding: 10px 12px; border: 1px solid #f9fff5; border-radius: var(--radius-full); background: linear-gradient(to bottom, #16084c, #26282c); box-shadow: 0 4px 4px rgba(9, 10, 11, 0.16), 0 0 0 1px var(--color-border-soft-alpha); color: #fff; font-size: 14px; line-height: 20px; font-weight: 500; white-space: nowrap; opacity: 0; pointer-events: none; }
@@ -346,13 +346,13 @@ html.has-open-viewer { overflow: hidden; }
 @media (hover: hover) and (min-width: 1100px) {
   .work-tile:hover, .work-tile:focus-visible { flex: 0 0 33.65%; }
   .work-tile:hover .work-tile__cursor-label, .work-tile:focus-visible .work-tile__cursor-label { opacity: 1; }
-  .work-tile--afemairide:hover .work-tile__logo, .work-tile--afemairide:focus-visible .work-tile__logo { top: -243px; }
-  .work-tile--afemairide:hover .work-tile__phone, .work-tile--afemairide:focus-visible .work-tile__phone { top: 34px; margin-left: -161px; }
-  .work-tile--dukacards:hover .work-tile__title, .work-tile--dukacards:focus-visible .work-tile__title { top: -40px; }
-  .work-tile--dukacards:hover .work-tile__phone, .work-tile--dukacards:focus-visible .work-tile__phone { top: 40px; }
-  .work-tile--plain:hover .work-tile__note, .work-tile--plain:focus-visible .work-tile__note { top: 160px; }
-  .work-tile--confidential:hover .work-tile__lock, .work-tile--confidential:focus-visible .work-tile__lock { top: 150px; }
-  .work-tile--confidential:hover .work-tile__title, .work-tile--confidential:focus-visible .work-tile__title { top: 198px; }
+  .work-tile--afemairide:hover .work-tile__logo, .work-tile--afemairide:focus-visible .work-tile__logo { transform: translateY(-260px); }
+  .work-tile--afemairide:hover .work-tile__phone, .work-tile--afemairide:focus-visible .work-tile__phone { transform: translate(-54px, -66px); }
+  .work-tile--dukacards:hover .work-tile__title, .work-tile--dukacards:focus-visible .work-tile__title { transform: translateY(-80px); }
+  .work-tile--dukacards:hover .work-tile__phone, .work-tile--dukacards:focus-visible .work-tile__phone { transform: translateY(-64px); }
+  .work-tile--plain:hover .work-tile__note, .work-tile--plain:focus-visible .work-tile__note { transform: translateY(-88px); }
+  .work-tile--confidential:hover .work-tile__lock, .work-tile--confidential:focus-visible .work-tile__lock { transform: translateY(-58px); }
+  .work-tile--confidential:hover .work-tile__title, .work-tile--confidential:focus-visible .work-tile__title { transform: translateY(-58px); }
   .work-tile--confidential .work-tile__cursor-label { top: 270px; }
 }
 
@@ -501,8 +501,8 @@ html.has-open-viewer { overflow: hidden; }
 .has-stage .case-rows { display: grid; grid-template-columns: 1fr 1fr; overflow-x: visible; overflow-y: clip; /* clip keeps the text fades from spilling onto "Next project"; visible lets the stage reach the window edge */ }
 .has-stage .case-row { display: block; grid-column: 1; min-height: 600px; }
 .has-stage .case-row:last-of-type { min-height: max(600px, 70vh); }
-.case-stage { grid-column: 2; position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; overflow: hidden; background: var(--color-fill1); animation: case-stage-enter 0.45s var(--ease-out) 0.3s both; }
-.case-stage::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 1px; background: var(--color-border); transform-origin: center top; animation: case-line-draw 1.1s var(--ease-out) 0.35s both; }
+.case-stage { grid-column: 2; position: sticky; top: 0; align-self: start; height: 100vh; height: 100dvh; overflow: hidden; background: var(--color-fill1); animation: case-stage-enter 0.4s var(--ease-out) 0.1s both; }
+.case-stage::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; z-index: 1; width: 1px; background: var(--color-border); transform-origin: center top; animation: case-line-draw 0.7s var(--ease-out) 0.12s both; }
 .case-stage .case-row__visual { position: absolute; inset: 0; padding: 64px 48px; border: 0; background: none; animation: none; opacity: 0; visibility: hidden; filter: blur(10px); transition: opacity 0.3s ease, filter 0.3s ease, visibility 0s linear 0.3s; }
 .case-stage .case-row__visual.is-active { opacity: 1; visibility: visible; filter: none; transition: opacity 0.6s var(--ease-out) 0.12s, filter 0.6s var(--ease-out) 0.12s, visibility 0s; }
 /* Pictures keep their designed width and stay centred, however wide the stage gets. */
@@ -535,13 +535,15 @@ html.has-open-viewer { overflow: hidden; }
 @keyframes case-enter { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: none; } }
 @keyframes case-stage-enter { from { opacity: 0; } to { opacity: 1; } }
 @keyframes case-line-draw { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-.case-row__text > * { animation: case-enter 0.8s var(--ease-out) both; }
-.case-row__text > :nth-child(1) { animation-delay: 0.16s; }
-.case-row__text > :nth-child(2) { animation-delay: 0.24s; }
-.case-row__text > :nth-child(3) { animation-delay: 0.32s; }
-.case-row__text > :nth-child(4) { animation-delay: 0.4s; }
-.case-row__text > :nth-child(n+5) { animation-delay: 0.48s; }
-.case-row__visual { animation: case-stage-enter 0.45s var(--ease-out) 0.3s both; }
+/* The opening: each piece of text clears from a blur, one after another with the gaps shrinking, and
+   all of it has settled in about three quarters of a second so reading can start. (It used to take 1.3s.) */
+.case-row__text > * { animation: case-enter 0.5s var(--ease-out) both; }
+.case-row__text > :nth-child(1) { animation-delay: 0.05s; }
+.case-row__text > :nth-child(2) { animation-delay: 0.11s; }
+.case-row__text > :nth-child(3) { animation-delay: 0.16s; }
+.case-row__text > :nth-child(4) { animation-delay: 0.2s; }
+.case-row__text > :nth-child(n+5) { animation-delay: 0.23s; }
+.case-row__visual { animation: case-stage-enter 0.4s var(--ease-out) 0.1s both; }
 
 .case-row { display: grid; grid-template-columns: 1fr 1fr; scroll-margin-top: 0; }
 .case-row__text { display: flex; flex-direction: column; gap: 12px; padding: 96px 48px 96px 216px; min-width: 0; }
