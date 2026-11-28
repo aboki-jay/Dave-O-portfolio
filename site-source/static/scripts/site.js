@@ -43,14 +43,29 @@
       nav.classList.toggle("is-work", showing);
       sheetProjects.forEach(function (project, position) { project.hidden = !showing || position !== index; });
       if (!showing) return;
+      // The project arrives from the right with a short fade, the way "forward" reads. Its two buttons
+      // at the bottom stay put, so "Next" never moves out from under the finger that is tapping it.
+      var arriving = sheetProjects[index];
+      arriving.classList.add("is-entering");
+      void arriving.offsetWidth; // the browser takes in the starting position before it is let go
+      arriving.classList.remove("is-entering");
       var body = sheetProjects[index].querySelector(".sheet-project__body");
       if (body) body.scrollTop = 0;
       var close = sheetProjects[index].querySelector("[data-menu-close]");
       if (close) close.focus({ preventScroll: true });
     };
-    var setMenu = function (open, quiet) {
+    var setMenu = function (open, quiet, caught) {
       if (open === isOpen()) return;
-      if (open) showProject(-1); // the sheet always opens on the list of links
+      if (open && !caught) showProject(-1); // the sheet always opens on the list of links (unless it was caught while closing)
+      // Opening: forget any leftover timing from a pull that closed it a moment ago, or the sheet would appear late.
+      if (open) nav.style.transition = "";
+      // Closing by another route (the x, Escape, a link, the page widening) while a finger is still
+      // pulling: the pull is over, so nothing it left behind can stick to the closed sheet.
+      if (!open && drag) {
+        drag = null;
+        nav.classList.remove("is-dragging");
+        if (backdrop) { backdrop.classList.remove("is-dragging"); backdrop.style.opacity = ""; }
+      }
       nav.classList.toggle("is-open", open);
       nav.style.transform = "";
       if (backdrop) backdrop.classList.toggle("is-open", open);
@@ -58,7 +73,7 @@
       menuButton.setAttribute("aria-expanded", String(open));
       menuButton.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       if (!quiet) haptic();
-      if (open && closeButton) closeButton.focus({ preventScroll: true });
+      if (open && closeButton && !caught) closeButton.focus({ preventScroll: true });
       if (!open && !quiet && nav.contains(document.activeElement)) menuButton.focus({ preventScroll: true });
     };
     menuButton.addEventListener("click", function () { setMenu(!isOpen()); });
@@ -89,28 +104,85 @@
     var leavePhone = function () { if (!phone.matches) setMenu(false, true); };
     if (phone.addEventListener) phone.addEventListener("change", leavePhone);
 
-    // Pull the handle down to close: the sheet follows the finger, and lets go past 80px closes it.
+    /* Pull the sheet down by its handle to close it.
+       - While the finger is down the sheet follows it exactly, and the blur behind fades by the same amount.
+       - On letting go, a pull past a quarter of the sheet closes it, and so does a quick flick over a
+         short distance. Anything less springs back, quickly.
+       - Pulling up gives a little and resists, instead of stopping dead.
+       - A sheet that is still sliding, opening or closing, can be caught and dragged from where it is. */
     if (handle) {
-      var dragFrom = null;
-      var pulled = 0;
+      var FLICK = 0.4; // px per millisecond at the moment of letting go that counts as a flick
+      var STEADY_PULL = 0.11; // or this much on average over the whole pull
+      var drag = null;
+      var settleTimer = null;
+      var sheetOffset = function () { // how far below its resting place the sheet is right now, in px
+        var matrix = window.getComputedStyle(nav).transform;
+        var parts = matrix && matrix !== "none" ? matrix.match(/matrix(3d)?\(([^)]+)\)/) : null;
+        if (!parts) return 0;
+        var numbers = parts[2].split(",").map(parseFloat);
+        return (parts[1] ? numbers[13] : numbers[5]) || 0;
+      };
+      var place = function (offset) {
+        var height = nav.offsetHeight || 1;
+        nav.style.transform = "translateY(" + (offset >= 0 ? offset : offset * 0.2) + "px)";
+        if (backdrop) backdrop.style.opacity = String(Math.max(0, Math.min(1, 1 - Math.max(0, offset) / height)));
+      };
+      // Hands the sheet back to the stylesheet for the rest of the move, over the given time.
+      var letGo = function (seconds) {
+        window.clearTimeout(settleTimer);
+        nav.classList.remove("is-dragging");
+        nav.style.transition = "transform " + seconds + "s var(--ease-out), visibility 0s linear " + seconds + "s";
+        if (backdrop) { backdrop.classList.remove("is-dragging"); backdrop.style.opacity = ""; }
+        settleTimer = window.setTimeout(function () { nav.style.transition = ""; }, seconds * 1000 + 80);
+      };
       handle.addEventListener("pointerdown", function (event) {
-        if (!isOpen()) return;
-        dragFrom = event.clientY;
-        pulled = 0;
+        if (drag || !phone.matches || (event.pointerType === "mouse" && event.button !== 0)) return; // a second finger does not take over
+        var offset = sheetOffset();
+        if (!isOpen()) {
+          // Only a sheet that is closing but still on screen can be caught.
+          if (window.getComputedStyle(nav).visibility === "hidden" || offset >= nav.offsetHeight - 4) return;
+          setMenu(true, true, true);
+        }
+        if (offset < 0) offset *= 5; // above rest the sheet shows a fifth of the pull, so undo that before carrying on
+        window.clearTimeout(settleTimer);
+        nav.style.transition = "";
+        var now = performance.now();
+        drag = { id: event.pointerId, grip: event.clientY - offset, offset: offset, startedAt: now, startOffset: offset, lastY: event.clientY, lastTime: now, speed: 0 };
         nav.classList.add("is-dragging");
-        if (handle.setPointerCapture) handle.setPointerCapture(event.pointerId);
+        if (backdrop) backdrop.classList.add("is-dragging");
+        place(offset);
+        try { handle.setPointerCapture(event.pointerId); } catch (error) { /* the drag still works without it */ }
       });
       handle.addEventListener("pointermove", function (event) {
-        if (dragFrom === null) return;
-        pulled = Math.max(0, event.clientY - dragFrom);
-        nav.style.transform = "translateY(" + pulled + "px)";
+        if (!drag || event.pointerId !== drag.id) return;
+        var now = performance.now();
+        var passed = now - drag.lastTime;
+        if (passed > 0) drag.speed = 0.7 * ((event.clientY - drag.lastY) / passed) + 0.3 * drag.speed; // downward is positive
+        drag.lastY = event.clientY;
+        drag.lastTime = now;
+        drag.offset = event.clientY - drag.grip;
+        place(drag.offset);
       });
-      var endDrag = function () {
-        if (dragFrom === null) return;
-        dragFrom = null;
-        nav.classList.remove("is-dragging");
-        if (pulled > 80) setMenu(false);
-        else nav.style.transform = "";
+      var endDrag = function (event) {
+        if (!drag || event.pointerId !== drag.id) return;
+        var done = drag;
+        drag = null;
+        var now = performance.now();
+        var height = nav.offsetHeight || 1;
+        var pulled = Math.max(0, done.offset);
+        var speed = now - done.lastTime > 80 ? 0 : done.speed; // the finger stopped before lifting: not a flick
+        var average = Math.max(0, done.offset - done.startOffset) / Math.max(1, now - done.startedAt);
+        var flicked = pulled > 12 && speed > 0 && (speed > FLICK || average > STEADY_PULL);
+        var farEnough = pulled > height * 0.25 && speed > -0.1; // not while being pushed back up
+        if (event.type !== "pointercancel" && (flicked || farEnough)) {
+          // A faster flick finishes sooner, so the sheet leaves at about the speed it was thrown.
+          var seconds = Math.max(0.15, Math.min(0.3, speed > 0 ? (height - pulled) / speed / 1000 : 0.3));
+          letGo(seconds); // first, so the slide is in place before setMenu moves the focus (which makes the browser apply styles at once)
+          setMenu(false);
+        } else {
+          nav.style.transform = "";
+          letGo(0.25);
+        }
       };
       handle.addEventListener("pointerup", endDrag);
       handle.addEventListener("pointercancel", endDrag);
