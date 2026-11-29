@@ -305,7 +305,10 @@ function caseStudyPage(study) {
 
   const links = (study.links || [])
     .map((l) => {
-      const icon = l.icon === "stigdata" ? `<span class="stigdata-mark" aria-hidden="true"><i></i><i></i><i></i></span>` : `<img src="/icons/logo-figma.svg" width="18" height="18" alt="">`;
+      // The small mark before a link: Stigdata's three bars, a globe for a live product or any other website, or else Figma's logo.
+      const globe = `<svg class="case-link__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>`;
+      const icon =
+        l.icon === "stigdata" ? `<span class="stigdata-mark" aria-hidden="true"><i></i><i></i><i></i></span>` : l.icon === "website" ? globe : `<img src="/icons/logo-figma.svg" width="18" height="18" alt="">`;
       return l.url
         ? `<a class="case-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${icon}${escapeHtml(l.label)}</a>`
         : `<span class="case-link" title="Link coming soon">${icon}${escapeHtml(l.label)}</span>`;

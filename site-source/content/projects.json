@@ -15,19 +15,5 @@
     "lists": [
       "product"
     ]
-  },
-  {
-    "id": "brand-project-placeholder",
-    "name": "[Brand project name]",
-    "category": "Brand",
-    "summary": "[One line on the brand problem you solved]",
-    "role": "Brand identity",
-    "outcome": "[Add a measured result]",
-    "url": "",
-    "art": "placeholder",
-    "artPlaceholder": "Add brand visual",
-    "lists": [
-      "brand"
-    ]
   }
 ]

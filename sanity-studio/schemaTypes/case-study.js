@@ -361,6 +361,7 @@ export default defineType({
                 list: [
                   {title: 'Figma', value: 'figma'},
                   {title: 'Stigdata', value: 'stigdata'},
+                  {title: 'Website (a live product or any other link)', value: 'website'},
                 ],
                 layout: 'radio',
               },
