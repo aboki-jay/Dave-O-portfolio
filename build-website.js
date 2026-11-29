@@ -624,10 +624,10 @@ function buildPage({ meta, content }) {
     description: escapeHtml(meta.description),
     canonical,
     robots: listedInSearch(meta) ? "" : '<meta name="robots" content="noindex">',
-    // The picture shown when a link is shared (Facebook, WhatsApp, LinkedIn, X). From Figma node 386:18129,
+    // The picture shown when a link is shared (Facebook, WhatsApp, LinkedIn, X). From Figma node 428:7695,
     // 1200 x 630. Those services remember a picture by its address, so give a new version a new file name.
-    previewPicture: meta.previewPicture || `${SITE.address}/images/link-preview-v2.png`,
-    previewAlt: escapeHtml(meta.previewAlt || `${SITE.ownerName}: I design fintech and SaaS products from 0 to 1, and the brands around them.`),
+    previewPicture: meta.previewPicture || `${SITE.address}/images/link-preview-v3.png`,
+    previewAlt: escapeHtml(meta.previewAlt || `${SITE.ownerName}, Product Designer/Builder: I design intuitive experiences, and build scalable products.`), // the words on the picture
     // A short description of the page in the form Google reads directly ("structured data").
     structuredData: meta.article
       ? `<script type="application/ld+json">${JSON.stringify({
