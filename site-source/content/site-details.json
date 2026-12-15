@@ -16,5 +16,8 @@
   "resumeDownloadUrl": "https://drive.google.com/uc?export=download&id=1kui40jA1bW1a7gWKgcLJTHpVkEVY_e3D",
   "availability": "Open to Projects",
   "contactLine": "I’m open to projects.",
-  "copyrightYear": "2026"
+  "copyrightYear": "2026",
+  "movedPages": {
+    "/work/govtech-project-manager/": "/work/eyemark-source-of-funds/"
+  }
 }

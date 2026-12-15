@@ -52,6 +52,7 @@ Good to know:
 - **Position on the Work page** decides the order, and which project is suggested as "Next project".
 - A new case study gets its own page, a tile on the home page and a row on the Work page.
 - To take a case study off the site, open it, click the arrow beside Publish, and choose **Unpublish**.
+- **Changing a case study's address** (the "slug" in the Listing tab) breaks the old address: anyone who saved or shared it, and Google, will get "page not found". If the page has already been live for a while, tell Claude the old and the new address and it will forward one to the other.
 - The confidential case study is not in Sanity, because Sanity's free plan lets anyone read what is stored there. Ask Claude to change that one.
 - Ask Claude if you want a new field, a different layout, or another kind of content managed this way.
 

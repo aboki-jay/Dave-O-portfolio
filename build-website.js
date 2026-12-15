@@ -719,6 +719,17 @@ fs.writeFileSync(path.join(OUTPUT, "robots.txt"), `User-agent: *\nAllow: /\n${li
 const noindexFor = [...hidden, ...(SITE.showInSearchEngines ? [] : ["/images/*", "/photos/*"])];
 if (noindexFor.length) fs.writeFileSync(path.join(OUTPUT, "_headers"), noindexFor.map((p) => `${p}\n  X-Robots-Tag: noindex\n`).join("\n"));
 
+/* Pages that changed address.
+   "movedPages" in site-details.json maps an old address to the new one. Anyone (or any search engine)
+   arriving at the old address is sent on to the new page, instead of seeing "page not found".
+   A move is left out, with a warning, when the new address is not a page on this site. */
+const moved = Object.entries(SITE.movedPages || {}).filter(([from, to]) => {
+  const fine = from !== to && built.some((m) => m.path === to) && !built.some((m) => m.path === from);
+  if (!fine) console.warn(`Moved page skipped: ${from} -> ${to} (the new address is not a page here, or the old one still is)`);
+  return fine;
+});
+if (moved.length) fs.writeFileSync(path.join(OUTPUT, "_redirects"), moved.map(([from, to]) => `${from} ${to} 301\n${from.replace(/\/$/, "")} ${to} 301\n`).join(""));
+
 console.log(`Built ${built.length} pages into site-output. Search engines may list ${listed.length}:`);
 for (const m of built.sort((a, b) => a.path.localeCompare(b.path))) console.log(`  ${m.listed ? "listed " : "hidden "} ${m.path}`);
 if (SANITY.projectId) console.log(`From Sanity: ${fromSanityCount} case studies, ${EXPLORATIONS.length} explorations`);
