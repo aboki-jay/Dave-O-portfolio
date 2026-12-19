@@ -308,6 +308,7 @@ html.has-open-viewer { overflow: hidden; }
 /* 4. Home ------------------------------------------------------------------- */
 .hero { display: flex; flex-direction: column; align-items: flex-start; gap: 24px; padding: 32px var(--page-gutter) 64px; }
 .hero__message { display: flex; flex-direction: column; gap: 16px; max-width: 960px; }
+.hero__message > h1 { text-wrap: balance; } /* evens out the lines, so one word is never left alone on the last line */
 .hero__actions { display: flex; gap: 8px; }
 
 .work-strip-scroller { width: 100%; }
