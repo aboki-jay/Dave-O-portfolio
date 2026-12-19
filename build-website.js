@@ -165,9 +165,11 @@ function homeWorkTiles() {
     .sort((a, b) => a.homeOrder - b.homeOrder)
     .map((p) => {
       let style, inner;
-      if (p.tilePicture) {
+      // Its own tile picture first; then a drawing built into the site; then the middle of its cover.
+      const picture = p.tilePicture || (!BUILT_IN_TILE_ART[p.id] && p.coverAsTile && p.coverAsTile.image ? p.coverAsTile : null);
+      if (picture) {
         style = "picture";
-        inner = `<img class="work-tile__picture" src="${p.tilePicture.image}" srcset="${p.tilePicture.srcset}" sizes="(max-width: 767px) 280px, 34vw" width="${p.tilePicture.width}" height="${p.tilePicture.height}" alt="${escapeHtml(p.tilePicture.alt)}" decoding="async">`;
+        inner = `<img class="work-tile__picture" src="${picture.image}" srcset="${picture.srcset}" sizes="(max-width: 767px) 280px, 34vw" width="${picture.width}" height="${picture.height}" alt="${escapeHtml(picture.alt)}" decoding="async">`;
       } else if (BUILT_IN_TILE_ART[p.id]) {
         style = BUILT_IN_TILE_STYLE[p.id];
         inner = BUILT_IN_TILE_ART[p.id](p);
@@ -472,6 +474,10 @@ function fromSanity(doc, local) {
     tileMeta: [doc.category, doc.tileResult || doc.outcome].filter(Boolean).join(" · "),
     cover: sanityPicture(doc.cover, { widths: [680, 1360], shape: 680 / 420 }),
     tilePicture: sanityPicture(doc.tilePicture, { widths: [480, 960] }),
+    // For a project on the home page with no tile picture of its own: the middle of its cover, cut to
+    // the tall shape of a tile. The cover's description may not fit the cut, and the tile's caption
+    // already names the project, so it carries no description.
+    coverAsTile: doc.cover ? { ...sanityPicture(doc.cover, { widths: [480, 960], shape: 10 / 13 }), alt: "" } : null,
   };
   if (doc.showInBrand) project.brand = Object.fromEntries(Object.entries({ summary: doc.brandSummary, role: doc.brandRole }).filter(([, value]) => value));
   else delete project.brand;

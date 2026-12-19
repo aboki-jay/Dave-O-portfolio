@@ -9,7 +9,7 @@
     "url": "/work/confidential-project/",
     "buttonLabel": "Enter password",
     "art": "confidential",
-    "home": true,
+    "home": false,
     "homeOrder": 4,
     "tileMeta": "Under NDA · Password protected",
     "lists": [

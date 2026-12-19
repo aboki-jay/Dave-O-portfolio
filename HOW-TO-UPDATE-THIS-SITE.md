@@ -53,7 +53,8 @@ Good to know:
 - A new case study gets its own page, a tile on the home page and a row on the Work page.
 - To take a case study off the site, open it, click the arrow beside Publish, and choose **Unpublish**.
 - **Changing a case study's address** (the "slug" in the Listing tab) breaks the old address: anyone who saved or shared it, and Google, will get "page not found". If the page has already been live for a while, tell Claude the old and the new address and it will forward one to the other.
-- The confidential case study is not in Sanity, because Sanity's free plan lets anyone read what is stored there. Ask Claude to change that one.
+- The confidential case study is not in Sanity, because Sanity's free plan lets anyone read what is stored there. Ask Claude to change that one. It is listed on the Work page but is not a tile on the home page.
+- **Home tiles**: a case study with **Show on home page** ticked gets a tile. If it has no **Home tile picture (tall)**, the tile shows the middle of its cover picture; upload a tall picture (around 800 × 1040) when you want to choose the crop yourself. **Home order** decides the sequence, lowest first.
 - Ask Claude if you want a new field, a different layout, or another kind of content managed this way.
 
 ## Add or remove photos on the About page
