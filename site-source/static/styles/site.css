@@ -359,6 +359,9 @@ html.has-open-viewer { overflow: hidden; }
 .view-all-work { display: none; }
 /* Exploration shortlist: name on the left, a few words about it on the right. */
 .shortlist-section { padding: 0 var(--page-gutter) 64px; }
+/* When it is the last thing on the page (Kind words is left out until there are real quotes), it
+   closes the page with the same space every other page has above Connect. */
+.shortlist-section:last-child { padding-bottom: 48px; }
 .shortlist__label { margin-bottom: 16px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-fg-secondary); }
 /* Rows sit 16px apart. */
 .shortlist { display: flex; flex-direction: column; gap: 16px; }
@@ -409,6 +412,7 @@ html.has-open-viewer { overflow: hidden; }
 @media (max-width: 767px) {
   .hero { padding: 32px 16px 16px; }
   .shortlist-section { padding: 0 16px 40px; }
+  .shortlist-section:last-child { padding-bottom: 32px; }
   .shortlist__row { flex-direction: column; align-items: flex-start; gap: 0; }
   .shortlist__about { text-align: left; font-size: 14px; line-height: 20px; }
   .kind-words-section { padding: 0 16px 32px; }

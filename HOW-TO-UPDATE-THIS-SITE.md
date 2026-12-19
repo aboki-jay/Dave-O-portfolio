@@ -153,21 +153,24 @@ Or ask Claude which notes are there and it will guide you.
 
 ## Things to ask Claude for when you are ready
 
-- **"Let search engines list the site."** Most of the site is hidden from Google and other search engines because it still has placeholder text. Opening the whole site is one switch. Until then, pages are opened one by one:
-  - **A case study in Sanity opens by itself** once it has a **Search description** and no placeholder text in square brackets. To keep a finished one out of Google, turn on **Hide from search engines** in its Search tab.
-  - **Any other page**: ask Claude to "let search engines list the Work page". **About, Exploration and Resume are already open.** Home, Work and the Brand list are still hidden: Home is waiting for real Kind words quotes, Work for your role on the confidential project, and both lists for up-to-date search descriptions.
-  - Google finds new pages faster if you tell it. Ask Claude for the steps to add the site to Google Search Console.
-- **"Add a case study"** or **"add a testimonial"**: send the text and images.
+- **Search engines.** Every public page is open to Google: Home, About, Work (both lists), Exploration, Resume and the case studies. Only the confidential case study and the "page not found" page stay hidden.
+  - **A new case study in Sanity opens by itself** once it has a **Search description** and no placeholder text in square brackets. To keep a finished one out of Google, turn on **Hide from search engines** in its Search tab.
+  - **A brand new page of another kind** starts hidden: ask Claude to "let search engines list it".
+  - The site's own pictures are still kept out of Google Images. Ask Claude to "let Google list my pictures too" if you want that.
+  - Google finds changes faster if you tell it: in Search Console, **URL inspection**, paste the address, **Request indexing**.
+- **"Add a testimonial"**: send the quote, the person's name, their role and company, and a photo if you have one. The **Kind words** section on the home page is left out until there is at least one real quote, then it appears by itself.
+- **"Add my books"**: send each title, author and number of pages. The **Books** section on the About page is left out until there is at least one.
+- **"Add a case study"**: you can write it yourself in Sanity (see above), or send the text and images.
 - **"Here is my new resume"**: the Download PDF button fetches the PDF from your Google Drive. If you replace the file in Drive with **Manage versions** (right-click the file, **File information**, **Manage versions**, **Upload new version**), the button keeps working with nothing to publish. If you upload it as a brand new file instead, send Claude the new share link.
-- **"Turn the sounds down"**, or off by default.
+- **"Turn the sounds on by default"**, or down. Sounds are off for a first-time visitor; the speaker button in the header turns them on, and the site remembers each visitor's choice.
 
 ## Content the site is still waiting for
 
-- Real quotes, names and roles for the three **Kind words** notes
-- Results and metrics marked `[Add a result]` and `[Metric]`
-- Case study text and visuals for Dukacards, Afemairide, the Govtech project and the confidential project
-- Links for "Stigdata - Funding source", "Prototype", and each exploration
-- Real photos and captions for the About page, and pictures or videos for the Exploration tiles
+- Real quotes for **Kind words** (the section is hidden until then)
+- Your books for the About page (hidden until then)
+- Your role on the confidential project (the Role line is left out until then)
+- A measured result for Afemairide and for The Plot Twist Media (a number, or what changed for the business)
+- Distinct names for the explorations that currently share one name
 
 ## Where everything lives
 

@@ -9,7 +9,7 @@
     <nav class="about-tabs" aria-label="On this page" data-section-tabs>
       <a class="about-tab" href="#about-me" aria-current="true"><img src="/icons/icon-laugh.svg" width="20" height="20" alt=""><span>About me</span></a>
       <a class="about-tab" href="#photography"><img src="/icons/icon-aperture.svg" width="20" height="20" alt=""><span>Photography</span><span class="about-tab__count" data-photo-count>90</span></a>
-      <a class="about-tab" href="#books"><img src="/icons/icon-book-open.svg" width="20" height="20" alt=""><span>Books</span><span class="about-tab__count">04</span></a>
+{{> about-books-tab}}
       <a class="about-tab" href="#playlists"><img src="/icons/icon-music.svg" width="20" height="20" alt=""><span>Playlists</span><span class="about-tab__count" data-playlist-count hidden></span></a>
       <a class="about-tab" href="#note"><img src="/icons/icon-sticky-note.svg" width="20" height="20" alt=""><span>Note</span></a>
     </nav>
@@ -36,17 +36,9 @@
         </div>
       </section>
 
-      <section id="books" aria-labelledby="books-heading">
-        <div class="about-section-header">
-          <h2 class="about-section-title" id="books-heading">Books</h2>
-          <dl class="about-stat"><dt>Total No. of Pages</dt><dd>1,200</dd></dl>
-          <dl class="about-stat"><dt>Total no. of books</dt><dd>8</dd></dl>
-        </div>
-        <ul class="book-list">
-          <li class="book"><div class="book__body"><p class="book__meta"><span>Author: Tom Greever</span><span>Page: 220</span></p><p class="book__title">Articulating Design Decision</p></div></li>
-          <li class="book"><div class="book__body"><p class="book__meta"><span>Author: Tom Greever</span><span>Page: 220</span></p><p class="book__title">Articulating Design Decision</p></div></li>
-        </ul>
-      </section>
+      <!-- Books: the list is kept in content/books.json. While it is empty, the section and its tab
+           above are left out of the page. -->
+{{> about-books}}
 
       <!-- Playlists: a "Now playing" row and the list of David's public playlists, both read from
            Spotify by site.js. The build step only writes the empty holders ("Music on the About page"

@@ -34,6 +34,25 @@ const read = (...parts) => fs.readFileSync(path.join(SOURCE, ...parts), "utf8");
 const part = (name) => read("shared-parts", name + ".html").trim();
 const escapeHtml = (text) =>
   String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+// Text that is really there: empty when nothing was written (or only spaces), or when any part of it
+// is still a [placeholder in square brackets].
+const realText = (text) => {
+  const written = String(text == null ? "" : text).trim();
+  return written && !/\[[^\]]*\]/.test(written) ? written : "";
+};
+// The same for longer writing (a quote, a book title), where square brackets can be part of the real
+// text ("[the team] shipped on time"): only a value that is nothing but a placeholder counts as empty.
+const realWriting = (text) => {
+  const written = String(text == null ? "" : text).trim();
+  return written && !/^["“”'‘’\s]*\[[^\]]*\]["“”'‘’\s.]*$/.test(written) ? written : "";
+};
+// The Role and Outcome lines of a project, leaving out any that is not really there, and the whole
+// list when neither is.
+const projectFacts = (p, listClass, factClass) => {
+  const fact = (label, value) => (realText(value) ? `<div${factClass ? ` class="${factClass}"` : ""}><dt>${label}</dt><dd>${escapeHtml(realText(value))}</dd></div>` : "");
+  const facts = fact("Role", p.role) + fact("Outcome", p.outcome);
+  return facts ? `<dl class="${listClass}">${facts}</dl>` : "";
+};
 const project = (id) => {
   const found = PROJECTS.find((p) => p.id === id);
   if (!found) throw new Error(`No project called "${id}" in Sanity or in site-source/content/projects.json`);
@@ -74,10 +93,7 @@ function sheetWorkProjects() {
           <div class="sheet-project__body">
             ${projectArt(p, "(max-width: 767px) 100vw, 400px", false)}
             ${p.summary ? `<p class="sheet-project__summary">${escapeHtml(p.summary)}</p>` : ""}
-            <dl class="sheet-project__facts">
-              ${p.role ? `<div><dt>Role</dt><dd>${escapeHtml(p.role)}</dd></div>` : ""}
-              ${p.outcome ? `<div><dt>Outcome</dt><dd>${escapeHtml(p.outcome)}</dd></div>` : ""}
-            </dl>
+            ${projectFacts(p, "sheet-project__facts", "")}
             <div class="sheet-project__actions">
               <a class="button button--secondary button--small" href="${p.url}"><span>${escapeHtml(p.buttonLabel || "View case study")}</span></a>
               ${list.length > 1 ? `<button class="button button--small sheet-project__next" type="button" data-sheet-next><span>Next: ${escapeHtml(next.name)}</span></button>` : ""}
@@ -118,10 +134,7 @@ function projectRow(p, overrides = {}, eager = false) {
           <span class="badge-category">${escapeHtml(item.category)}</span>
         </div>
         <p class="body-16">${escapeHtml(item.summary)}</p>
-        <dl class="project-row__facts">
-          <div class="project-row__fact"><dt>Role</dt><dd>${escapeHtml(item.role)}</dd></div>
-          <div class="project-row__fact"><dt>Outcome</dt><dd>${escapeHtml(item.outcome)}</dd></div>
-        </dl>
+        ${projectFacts(item, "project-row__facts", "project-row__fact")}
         ${link("button--primary button--when-desktop")}
         ${link("button--secondary button--small button--when-phone")}
       </div>
@@ -194,6 +207,9 @@ const GENERATED_PARTS = {
   "exploration-tiles": explorationTiles,
   "exploration-shortlist": explorationShortlist,
   "about-playlists": aboutPlaylists,
+  "kind-words": kindWords,
+  "about-books-tab": aboutBooksTab,
+  "about-books": aboutBooks,
 };
 
 /* ---------- Case studies ----------
@@ -323,7 +339,7 @@ function caseStudyPage(study) {
       <div class="case-rail__inner">
         <div class="case-rail__top">
           <a class="back-button" href="/work/"><img src="/icons/icon-arrow-left.svg" width="20" height="20" alt=""><span>Back</span></a>
-          <button class="sound-toggle" type="button" aria-pressed="true" aria-label="Turn sound off" data-sound-toggle>
+          <button class="sound-toggle" type="button" aria-pressed="false" aria-label="Turn sound on" data-sound-toggle>
             <img class="sound-toggle__on" src="/icons/icon-volume-on.svg" width="20" height="20" alt="">
             <img class="sound-toggle__off" src="/icons/icon-volume-off.svg" width="20" height="20" alt="">
           </button>
@@ -579,6 +595,67 @@ function aboutPlaylists() {
           <ul class="playlist-rows__list" tabindex="0" aria-labelledby="playlists-heading" data-playlist-list></ul>
         </div>
         <p class="playlist-rows__empty" data-playlists-empty hidden>[Add playlists to show]</p>`;
+}
+
+/* ---------- Kind words (home page) and Books (About page) ----------
+   Both are lists David fills in when he has the real thing:
+     content/kind-words.json   [{ "quote": "...", "name": "...", "role": "Role, company", "photo": "/images/....jpg" }]
+     content/books.json        [{ "title": "...", "author": "...", "pages": 220 }]
+   An entry still written as a [placeholder] is ignored, and while a list has nothing real in it the
+   whole section (and the Books tab) is left out, so visitors never see sample text. */
+
+const listFrom = (file) => JSON.parse(read("content", file));
+const KIND_WORDS = listFrom("kind-words.json").filter((n) => realWriting(n.quote) && realText(n.name));
+const BOOKS = listFrom("books.json").filter((b) => realWriting(b.title));
+
+function kindWords() {
+  if (!KIND_WORDS.length) return "";
+  const twoDigits = (n) => String(n).padStart(2, "0");
+  const note = (n, index) => `          <figure class="kind-note${index === 0 ? " is-active" : ""}">
+            <blockquote class="kind-note__quote">“${escapeHtml(realWriting(n.quote).replace(/^["“”'‘’\s]+|["“”'‘’\s]+$/g, ""))}”</blockquote>
+            <figcaption>
+              <span class="kind-note__name" tabindex="0">${escapeHtml(realText(n.name))}<img class="kind-note__photo" src="${escapeHtml(realText(n.photo) || "/icons/avatar-empty.svg")}" width="44" height="52" alt=""></span>${realText(n.role) ? `, <span class="kind-note__role">${escapeHtml(realText(n.role))}</span>` : ""}
+            </figcaption>
+          </figure>`;
+  return `    <section class="kind-words-section" aria-labelledby="kind-words-heading">
+      <div class="kind-words">
+        <div class="kind-words__header">
+          <h2 class="kind-words__title" id="kind-words-heading">Kind words</h2>
+          <p class="kind-words__count"><span data-note-number>01</span> / <span data-note-total>${twoDigits(KIND_WORDS.length)}</span></p>
+        </div>
+
+        <div class="kind-notes" data-kind-notes aria-live="polite">
+${KIND_WORDS.map(note).join("\n")}
+        </div>
+
+        <button class="kind-words__next" type="button" data-next-note>Next note <span aria-hidden="true">→</span></button>
+      </div>
+    </section>`;
+}
+
+function aboutBooksTab() {
+  if (!BOOKS.length) return "";
+  return `      <a class="about-tab" href="#books"><img src="/icons/icon-book-open.svg" width="20" height="20" alt=""><span>Books</span><span class="about-tab__count">${String(BOOKS.length).padStart(2, "0")}</span></a>`;
+}
+
+function aboutBooks() {
+  if (!BOOKS.length) return "";
+  // A number of pages however it was written: 220, "220" or "1,200".
+  const pageCount = (b) => Math.round(Number(String(b.pages == null ? "" : b.pages).replace(/[^\d.]/g, "")) || 0);
+  const pages = BOOKS.reduce((sum, b) => sum + pageCount(b), 0);
+  // The author sits on the left and the pages on the right; an empty left side keeps the pages on the right.
+  const book = (b) =>
+    `          <li class="book"><div class="book__body"><p class="book__meta"><span>${realText(b.author) ? `Author: ${escapeHtml(realText(b.author))}` : ""}</span>${pageCount(b) ? `<span>Page: ${pageCount(b)}</span>` : ""}</p><p class="book__title">${escapeHtml(realWriting(b.title))}</p></div></li>`;
+  return `      <section id="books" aria-labelledby="books-heading">
+        <div class="about-section-header">
+          <h2 class="about-section-title" id="books-heading">Books</h2>
+          ${pages ? `<dl class="about-stat"><dt>Total No. of Pages</dt><dd>${pages.toLocaleString("en-US")}</dd></dl>` : ""}
+          <dl class="about-stat"><dt>Total no. of books</dt><dd>${BOOKS.length}</dd></dl>
+        </div>
+        <ul class="book-list">
+${BOOKS.map(book).join("\n")}
+        </ul>
+      </section>`;
 }
 
 /* ---------- Putting a page together ---------- */

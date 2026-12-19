@@ -35,39 +35,9 @@
     </section>
 
     <!-- Kind words: testimonials in plain text. One shows at a time and "Next note" brings the next.
-         Each <figure> below is one note; the total in the counter is filled in automatically.
-         The photo inside each name only appears when the name is hovered or tapped. -->
-    <section class="kind-words-section" aria-labelledby="kind-words-heading">
-      <div class="kind-words">
-        <div class="kind-words__header">
-          <h2 class="kind-words__title" id="kind-words-heading">Kind words</h2>
-          <p class="kind-words__count"><span data-note-number>01</span> / <span data-note-total>03</span></p>
-        </div>
-
-        <div class="kind-notes" data-kind-notes aria-live="polite">
-          <figure class="kind-note is-active">
-            <blockquote class="kind-note__quote">“[Real quote from a PM, founder or engineer you worked with]”</blockquote>
-            <figcaption>
-              <span class="kind-note__name" tabindex="0">[Name]<img class="kind-note__photo" src="/icons/avatar-empty.svg" width="44" height="52" alt=""></span>, <span class="kind-note__role">[Role, company]</span>
-            </figcaption>
-          </figure>
-          <figure class="kind-note">
-            <blockquote class="kind-note__quote">“[A second quote: what it was like to work with you day to day]”</blockquote>
-            <figcaption>
-              <span class="kind-note__name" tabindex="0">[Name]<img class="kind-note__photo" src="/icons/avatar-empty.svg" width="44" height="52" alt=""></span>, <span class="kind-note__role">[Role, company]</span>
-            </figcaption>
-          </figure>
-          <figure class="kind-note">
-            <blockquote class="kind-note__quote">“[A third quote: the result you helped them reach]”</blockquote>
-            <figcaption>
-              <span class="kind-note__name" tabindex="0">[Name]<img class="kind-note__photo" src="/icons/avatar-empty.svg" width="44" height="52" alt=""></span>, <span class="kind-note__role">[Role, company]</span>
-            </figcaption>
-          </figure>
-        </div>
-
-        <button class="kind-words__next" type="button" data-next-note>Next note <span aria-hidden="true">→</span></button>
-      </div>
-    </section>
+         The quotes are kept in content/kind-words.json. While that list is empty, this section is
+         left out of the page altogether. -->
+{{> kind-words}}
   </main>
   {{> contact-box}}
   {{> site-footer}}

@@ -23,7 +23,7 @@ const SOUND_PACK = "/sounds/core-sound-pack.json";
 const STORAGE_KEY = "site-sound";
 
 /* Settings you can ask to change */
-const SOUND_ON_BY_DEFAULT = true; // what a first-time visitor gets
+const SOUND_ON_BY_DEFAULT = false; // what a first-time visitor gets (off, so the site never surprises anyone with sound; the speaker button turns it on)
 const OVERALL_VOLUME = 0.6; // 0 is silent, 1 is the pack's full volume
 const SCROLL_TICK_EVERY = 140; // pixels of scrolling between ticks
 const SCROLL_TICK_VOLUME = 0.45; // ticks are quieter than clicks
@@ -246,3 +246,11 @@ async function tryEarlyUnlock() {
   }
 }
 if (soundOn) tryEarlyUnlock().catch(() => {});
+else {
+  // Sound is off. Fetch the kit quietly once the page has settled, without starting anything, so
+  // that if the visitor taps the speaker button the sound can start in that same tap (iPhones
+  // insist on that). Nothing plays until they do.
+  const quietly = () => load().catch(() => {});
+  if ("requestIdleCallback" in window) window.requestIdleCallback(quietly, { timeout: 4000 });
+  else window.setTimeout(quietly, 2000);
+}
