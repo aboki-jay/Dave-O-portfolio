@@ -252,8 +252,8 @@ html.has-open-viewer { overflow: hidden; }
 .contact-section { padding: 48px var(--page-gutter) 64px; }
 .connect__label { margin-bottom: 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-fg-secondary); }
 .connect__text { max-width: 640px; font-size: 18px; line-height: 30px; color: var(--color-fg-secondary); }
-.connect__text a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--duration-quick) ease; }
-@media (hover: hover) and (pointer: fine) { .connect__text a:hover { text-decoration-color: var(--color-fg); } }
+.connect__text a, .about-bio p a { color: var(--color-fg); text-decoration: underline; text-decoration-color: var(--color-border); text-decoration-thickness: 1px; text-underline-offset: 4px; transition: text-decoration-color var(--duration-quick) ease; }
+@media (hover: hover) and (pointer: fine) { .connect__text a:hover, .about-bio p a:hover { text-decoration-color: var(--color-fg); } }
 @media (max-width: 767px) {
   .contact-section { padding: 24px 16px 40px; }
   .connect__text { font-size: 16px; line-height: 28px; }
@@ -974,7 +974,7 @@ a.exploration-tile__link::after { content: ""; position: absolute; inset: 0; }
 .work-tile__media { transition: transform 0.16s var(--ease-out); }
 .playlist-row:active, .case-contents__toggle:active, .work-tile:active .work-tile__media { transform: scale(0.985); }
 .nav-link, .shortlist__row, .now-playing, .site-identity, .project-art-link { transition: background-color var(--duration-quick) ease, opacity var(--duration-quick) ease; }
-.nav-link:active, .shortlist__row:active, .now-playing:active, .site-identity:active, .project-row__title > a:active, .connect__text a:active, .case-contents__list a:active, a.case-link:active, .resume__contact-row a:active { opacity: 0.6; }
+.nav-link:active, .shortlist__row:active, .now-playing:active, .site-identity:active, .project-row__title > a:active, .connect__text a:active, .about-bio p a:active, .case-contents__list a:active, a.case-link:active, .resume__contact-row a:active { opacity: 0.6; }
 .project-art-link:active { opacity: 0.85; }
 
 /* Text boxes on touch screens --------------------------------------------------
